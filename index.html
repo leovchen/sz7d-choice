@@ -265,6 +265,10 @@ html.no-serif .sh h2,html.no-serif .tc h3,html.no-serif .sec-h h2{font-family:va
 .qid .ic{opacity:.55}
 .qid:hover .ic{opacity:1}
 .stem{font-size:var(--fs-stem);line-height:1.9;letter-spacing:.004em}
+/* 题干末尾的 ①②③④ 陈述：另起一段，每行两个 */
+.stmtgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 18px;margin:8px 0 2px;font-weight:400}
+.stmtgrid div{min-width:0;line-height:1.75}
+@media(max-width:560px){.stmtgrid{grid-template-columns:1fr;gap:2px}}
 /* 题干正文加粗（不含表格文字，否则表头/单元格会糊成一片） */
 .stem>p{font-weight:700}
 .stem p{margin:0 0 9px}
@@ -1502,6 +1506,23 @@ function startQuiz(ids,title,sub,from,label){
     go2();
   });
 }
+/* 题干末尾形如「…（ ） ①… ②… ③… ④…」的陈述，另起一行、每行两个。
+   只在末尾识别出连续 2~4 个规范圈号且整体位于末尾时才拆分，避免误伤题干中间的序号。 */
+function fmtStem(stem){
+  // 定位末尾连续圈号段：从第一个圈号起到结尾，逐个切
+  const first=stem.search(/[①-⑥]/);
+  if(first<0) return '<p>'+esc(stem)+'</p>';
+  const head=stem.slice(0,first).trim();
+  const tail=stem.slice(first);
+  const parts=tail.split(/(?=[①②③④⑤⑥])/).map(s=>s.trim()).filter(Boolean);
+  const ok=parts.length>=2 && parts.length<=6 &&
+    parts.every((p,i)=>p.charAt(0)==='①②③④⑤⑥'[i]);
+  if(!ok) return '<p>'+esc(stem)+'</p>';
+  let h='';
+  if(head) h+='<p>'+esc(head)+'</p>';
+  h+='<div class="stmtgrid">'+parts.map(p=>'<div>'+esc(p)+'</div>').join('')+'</div>';
+  return h;
+}
 function renderQ(){
   if(QZ.i>=QZ.list.length){showResult();return;}
   try{ saveSess(); }catch(e){}
@@ -1530,7 +1551,7 @@ function renderQ(){
       '<svg class="ic sm" viewBox="0 0 24 24"><path d="M9 4h9a1 1 0 011 1v9"/><path d="M6 8h9a1 1 0 011 1v9a1 1 0 01-1 1H6a1 1 0 01-1-1V9a1 1 0 011-1z"/></svg>'+
       esc(q.qid)+'</span>'+
     '<span class="qn">'+(QZ.i+1)+'/'+QZ.list.length+'</span></div>';
-  h+='<div class="stem"><p>'+esc(q.stem)+'</p>';
+  h+='<div class="stem">'+fmtStem(q.stem||'');
   if((q.stemImg||[]).length){
     const ims=q.stemImg.length;
     h+='<div class="qimgs'+(ims>1?' multi':'')+'">'+

@@ -1445,9 +1445,7 @@ function startQuiz(ids,title,sub,from,label){
     wait.then(()=>startQuiz(ids,title,sub,from,label));
     return;
   }
-  // 预取详情（与后续渲染并行，减少一次串行等待）
-  if(ids&&ids.length)ensureDetail(ids.slice(0,60));
-  /* 首题详情立刻单独等一次：选项/图片先到位再渲染，避免"题干有、选项空" */
+  /* 首题详情优先：先不拉后面 59 题的分片，避免抢首题带宽 */
   const firstDetail=ids&&ids.length?ensureDetail([ids[0]]).catch(()=>{}):Promise.resolve();
   ids=(ids||[]).filter(id=>BY_ID[id]);
   if(!ids.length){toast('这个范围暂时没有题目。');return;}
@@ -1465,6 +1463,8 @@ function startQuiz(ids,title,sub,from,label){
     $('qzResult').classList.remove('on');
     $('quizBack').textContent=QZ.label;
     go('quiz');timerStart();renderQ();
+    /* 首题已经可见，再后台预取本组其余题的详情，不阻塞首题 */
+    setTimeout(()=>{ if(ids&&ids.length)ensureDetail(ids.slice(0,60)).catch(()=>{}); },350);
     // 随机分组模式：这一组刚开始就去准备"下一组"，做完点按钮是瞬时的
     if(QZ.mode==='random'&&QZ._groupN&&!QZ.nextIds){
       const n=QZ._groupN;
@@ -2402,6 +2402,9 @@ window.addEventListener('DOMContentLoaded',()=>{
       sw.postMessage({type:'warm'});
       setTimeout(()=>sw.postMessage({type:'warmExpl'}),30000);
     }}catch(e){}
+    // 首次访问还没有 SW controller：页面自己把常用详情片预热到 HTTP 缓存
+    setTimeout(()=>{ ['d1','d2','d3'].forEach(n=>
+      fetch('data/'+n+'.js?v=d5f',{cache:'force-cache'}).catch(()=>{})); },2800);
   };
   if('requestIdleCallback' in window){
     requestIdleCallback(warm,{timeout:2500});

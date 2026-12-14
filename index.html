@@ -2,14 +2,14 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="d5e">
+<meta name="build" content="d5f">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f4f1e8">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2213%22%20fill%3D%22%232f5a44%22/%3E%3Cpath%20d%3D%22M32%2018v28%22%20stroke%3D%22%23fff%22%20stroke-width%3D%223.4%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.55%22/%3E%3Cpath%20d%3D%22M14%2017c6-2.6%2012-2.6%2018%200v29c-6-2.6-12-2.6-18%200V17z%22%20fill%3D%22%23fff%22%20opacity%3D%22.96%22/%3E%3Cpath%20d%3D%22M50%2017c-6-2.6-12-2.6-18%200v29c6-2.6%2012-2.6%2018%200V17z%22%20fill%3D%22%23fff%22%20opacity%3D%22.82%22/%3E%3Cpath%20d%3D%22M19%2024h8M19%2030h8M37%2024h8M37%2030h8%22%20stroke%3D%22%232f5a44%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.65%22/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2213%22%20fill%3D%22%232f5a44%22/%3E%3Cpath%20d%3D%22M32%2018v28%22%20stroke%3D%22%23fff%22%20stroke-width%3D%223.4%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.55%22/%3E%3Cpath%20d%3D%22M14%2017c6-2.6%2012-2.6%2018%200v29c-6-2.6-12-2.6-18%200V17z%22%20fill%3D%22%23fff%22%20opacity%3D%22.96%22/%3E%3Cpath%20d%3D%22M50%2017c-6-2.6-12-2.6-18%200v29c6-2.6%2012-2.6%2018%200V17z%22%20fill%3D%22%23fff%22%20opacity%3D%22.82%22/%3E%3Cpath%20d%3D%22M19%2024h8M19%2030h8M37%2024h8M37%2030h8%22%20stroke%3D%22%232f5a44%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.65%22/%3E%3C/svg%3E">
 <title>深圳七上道法 · 选择题题库</title>
 <link rel="dns-prefetch" href="//leovchen.github.io">
-<script src="data/meta.js?v=d5e" defer></script>
+<script src="data/meta.js?v=d5f" defer></script>
 <script defer>
 /* 衬线可用性检测：SimSun 大字号会发毛，检测到只有它时降级为黑体 */
 (function(){
@@ -1000,7 +1000,7 @@ async function fetchJS(url,globalName){
 /* 字典总是最先加载（10KB） */
 async function ensureDict(){
   if(DICT.p.length)return;
-  if(!window.QDICT){try{await loadScript('data/dict.js?v=d5e');}catch(e){}}
+  if(!window.QDICT){try{await loadScript('data/dict.js?v=d5f');}catch(e){}}
   if(window.QDICT){DICT=window.QDICT;}
   applyDict();
 }
@@ -1008,7 +1008,7 @@ async function ensureDict(){
 async function ensureCore(u){
   if(LAZY.core[u])return;
   if(LOADING.core[u])return LOADING.core[u];
-  LOADING.core[u]=fetchJS('data/c'+u+'.js?v=d5e','QC_'+u).then(()=>{
+  LOADING.core[u]=fetchJS('data/c'+u+'.js?v=d5f','QC_'+u).then(()=>{
     (window['QC_'+u]||[]).forEach(a=>{
       if(BY_ID[a[0]])return;
       const o={_lite:true};
@@ -1063,7 +1063,7 @@ function rebuildPapers(){
 async function ensureTopic(u){
   if(LAZY.topic[u])return;
   if(LOADING.topic[u])return LOADING.topic[u];
-  LOADING.topic[u]=loadScript('data/t'+u+'.js?v=d5e').then(()=>{
+  LOADING.topic[u]=loadScript('data/t'+u+'.js?v=d5f').then(()=>{
     (window['QT_'+u]||[]).forEach(([id,stem])=>{
       const q=BY_ID[id];
       if(q){q.stem=stem;q.stemBrief=stem;}
@@ -1086,7 +1086,7 @@ async function ensureDetail(ids){await Promise.all(needUnits(ids).map(u=>loadDet
 async function loadDetail(u){
   if(LAZY.detail[u])return;
   if(LOADING.detail[u])return LOADING.detail[u];
-  LOADING.detail[u]=fetchJS('data/d'+u+'.js?v=d5e','QD_'+u).then(()=>{
+  LOADING.detail[u]=fetchJS('data/d'+u+'.js?v=d5f','QD_'+u).then(()=>{
     hydrate(window['QD_'+u]);
     LAZY.detail[u]=true;delete LOADING.detail[u];
   }).catch(()=>{delete LOADING.detail[u];});
@@ -1098,7 +1098,7 @@ async function loadExplC(c){
   if(c==null||c<0)return;
   if(LAZY.expl[c])return;
   if(LOADING.expl[c])return LOADING.expl[c];
-  LOADING.expl[c]=fetchJS('data/x'+c+'.js?v=d5e','QX_'+c).then(()=>{
+  LOADING.expl[c]=fetchJS('data/x'+c+'.js?v=d5f','QX_'+c).then(()=>{
     (window['QX_'+c]||[]).forEach(ex=>{
       const q=BY_ID[ex.id];
       if(!q)return;
@@ -1371,9 +1371,9 @@ async function resumeQuiz(){
    用户做完这一组时下一组已就绪，点“下一组”不用等 */
 const _NEXT={ids:null,title:'',sub:''};
 function prepNextGroup(n,title,sub){
-  if(!indexReady())return;
-  const used=new Set(QZ.list.map(x=>x.id));
-  const pool=Q.filter(q=>!used.has(q.id));
+  /* 增量模式下索引可能还没齐：用已到内存的题目照样能准备下一组。 */
+  const used=new Set((QZ.list||[]).map(x=>x.id));
+  const pool=Object.values(BY_ID).filter(q=>!used.has(q.id));
   if(pool.length<2)return;
   const ids=pool.sort(()=>Math.random()-.5).slice(0,n).map(q=>q.id);
   /* 后台补齐剩余的片（不抢首题带宽） */
@@ -1431,15 +1431,18 @@ function readySome(minCount){
   })();
 }
 function startQuiz(ids,title,sub,from,label){
-  // 索引尚未到位：直接进练习页显示加载态，数据到达后自动继续（不再弹提示后停在原地）
-  if(!indexReady()){
+  /* 只要首题已在内存就照常开局：其余分片后台补，别为用不到的索引白等。
+     入口没给题目或首题不在内存时，才显示加载态并等待。 */
+  const canStart=!!(ids&&ids.length&&BY_ID[ids[0]]);
+  if(!canStart){
     go('quiz');
     $('qzTitle').textContent=title;$('qzSub').textContent=sub;
     $('quizBack').textContent=label||'返回上一层';
     $('qzProg').textContent='';$('qzBar').style.width='0';
     $('qzContent').innerHTML='<div class="qload"><div class="spin"></div><p>正在载入题库…</p></div>';
     $('qnav').classList.remove('on');
-    ready().then(()=>startQuiz(ids,title,sub,from,label));
+    const wait=(ids&&ids.length)?readySome(ids.length):ready();
+    wait.then(()=>startQuiz(ids,title,sub,from,label));
     return;
   }
   // 预取详情（与后续渲染并行，减少一次串行等待）
@@ -1531,7 +1534,8 @@ function renderQ(){
   if((q.stemImg||[]).length){
     const ims=q.stemImg.length;
     h+='<div class="qimgs'+(ims>1?' multi':'')+'">'+
-      q.stemImg.map(s=>'<img class="qimg" src="'+imgSrc(s)+'" decoding="async" fetchpriority="high" alt="题目配图">').join('')+
+      q.stemImg.map((s,i)=>'<img class="qimg" src="'+imgSrc(s)+'" decoding="async" '+
+        (i?'loading="lazy"':'fetchpriority="high"')+' alt="题目配图">').join('')+
       '</div>';
   }
   (q.body||[]).forEach(b=>{if(b)h+='<p>'+esc(b)+'</p>'});
@@ -1550,7 +1554,7 @@ function renderQ(){
   const _bimgs=(q.bodyImg||[]).filter(s=>!(_optSet.has(imgSrc(s))&&(q.opts||[]).every(o=>!o)));
   if(_bimgs.length){
     h+='<div class="qimgs'+(_bimgs.length>1?' multi':'')+'">'+
-      _bimgs.map(s=>'<img class="qimg" src="'+imgSrc(s)+'" decoding="async" alt="题目配图">').join('')+
+      _bimgs.map(s=>'<img class="qimg" src="'+imgSrc(s)+'" decoding="async" loading="lazy" alt="题目配图">').join('')+
       '</div>';
   }
   h+='</div><div class="opts" id="optBox">';
@@ -1558,7 +1562,7 @@ function renderQ(){
     const im=(q.optImg||[])[i]||[];
     if(!o&&!im.length)return;
     h+='<button class="opt" data-k="'+K[i]+'" onclick="pick(\''+K[i]+'\')"><span class="k">'+K[i]+
-      '</span><span class="v">'+esc(o)+im.map(s=>'<img src="'+imgSrc(s)+'" decoding="async" alt="">').join('')+'</span></button>';
+      '</span><span class="v">'+esc(o)+im.map(s=>'<img src="'+imgSrc(s)+'" decoding="async" loading="lazy" alt="">').join('')+'</span></button>';
   });
   h+='</div><div class="exp" id="expBox"></div></div>'+
     '<div class="act"><button class="btn gho sm" id="btnPrev" onclick="prevQ()">上一题</button>'+
@@ -2391,9 +2395,13 @@ window.addEventListener('DOMContentLoaded',()=>{
   document.documentElement.classList.add('lazy');
   const warm=()=>{
     if(!indexReady()) ready().catch(()=>{});
-    // 顺带让 SW 把 d/t 数据层也补进缓存（下次拿题瞬时）
-    try{ if(navigator.serviceWorker&&navigator.serviceWorker.controller)
-      navigator.serviceWorker.controller.postMessage({type:'warm'}); }catch(e){}
+    // 顺带让 SW 把 d/t 数据层补进缓存（下次拿题瞬时）；
+    // 解析层延后 30 秒再补，不跟首屏和首题抢带宽
+    try{ if(navigator.serviceWorker&&navigator.serviceWorker.controller){
+      const sw=navigator.serviceWorker.controller;
+      sw.postMessage({type:'warm'});
+      setTimeout(()=>sw.postMessage({type:'warmExpl'}),30000);
+    }}catch(e){}
   };
   if('requestIdleCallback' in window){
     requestIdleCallback(warm,{timeout:2500});

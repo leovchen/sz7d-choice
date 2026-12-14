@@ -6,7 +6,7 @@
      · x 解析片 / images 配图      → 用的时候才缓存（stale-while-revalidate）
      · 导航请求                    → network-first，离线回落缓存
    版本号必须随构建同步，否则旧缓存不会失效。 */
-const BUILD = 'd5j';
+const BUILD = 'd6a';
 const CORE_CACHE  = 'sz7d-core-'  + BUILD;
 const DATA_CACHE  = 'sz7d-data-'  + BUILD;
 const IMG_CACHE   = 'sz7d-img-'   + BUILD;
@@ -27,14 +27,9 @@ const X_COUNT = 16;   // 解析片数量，随构建同步（当前 x0..x15）
 const WARM_ASSETS = ['./data/d1.js','./data/d2.js','./data/d3.js','./data/t2.js','./data/t1.js','./data/t3.js'];
 
 self.addEventListener('install', e => {
-  e.waitUntil((async () => {
-    const c = await caches.open(CORE_CACHE);
-    // 逐个 add，单个失败不连坐整个安装
-    await Promise.all(CORE_ASSETS.map(u =>
-      c.add(new Request(u, { cache: 'reload' })).catch(() => {})
-    ));
-    self.skipWaiting();
-  })());
+  /* install 绝不做网络预缓存：index.html 走慢源站会把安装卡在 installing，
+     二次缓存永不生效。只建缓存 + 秒激活，导航壳由 fetch 分支后台回填。 */
+  e.waitUntil(caches.open(CORE_CACHE).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
@@ -72,17 +67,14 @@ async function pushList(list) {
 }
 /* 首批只补 d/t：关系到"拿题快"，首屏之后立刻做。 */
 function warm() {
-  if (_warming) return _warming;
-  _warming = pushList(WARM_ASSETS).catch(() => {});
-  return _warming;
+  /* 数据分片已改走境内 CDN，由浏览器 HTTP 缓存负责；
+     不再用 SW 缓存同源副本，避免重复下载慢源站资源。保留函数兼容 postMessage。 */
+  return Promise.resolve();
 }
 /* 解析层延后补：用户真正开始看题 30 秒后再做，避免和首屏/首题抢带宽。 */
 function warmExpl() {
   if (_explWarming) return _explWarming;
-  _explWarming = (async () => {
-    if (_warming) await _warming;
-    await pushList(allExplPaths());
-  })().catch(() => {});
+  _explWarming = Promise.resolve().catch(() => {});
   return _explWarming;
 }
 

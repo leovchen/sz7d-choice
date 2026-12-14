@@ -2423,9 +2423,10 @@ window.addEventListener('DOMContentLoaded',()=>{
       sw.postMessage({type:'warm'});
       setTimeout(()=>sw.postMessage({type:'warmExpl'}),30000);
     }}catch(e){}
-    // 首次访问还没有 SW controller：页面自己把常用详情片预热到 HTTP 缓存
-    setTimeout(()=>{ ['d1','d2','d3'].forEach(n=>
-      fetch('data/'+n+'.js?v=d5f',{cache:'force-cache'}).catch(()=>{})); },2800);
+    // 首次访问还没有 SW controller：页面自己把常用详情片预热到 HTTP 缓存。
+    // 走 loadDetail() 而不是裸 fetch：它带 LAZY/LOADING 去重，
+    // 避免与首题详情请求撞车造成同一分片重复下载（4G 下实测重复拉 d1/d2/d3≈1MB）。
+    setTimeout(()=>{ ['d1','d2','d3'].forEach(n=>loadDetail(n.slice(1)).catch(()=>{})); },2800);
   };
   if('requestIdleCallback' in window){
     requestIdleCallback(warm,{timeout:2500});

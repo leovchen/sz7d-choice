@@ -6,7 +6,7 @@
      · x 解析片 / images 配图      → 用的时候才缓存（stale-while-revalidate）
      · 导航请求                    → network-first，离线回落缓存
    版本号必须随构建同步，否则旧缓存不会失效。 */
-const BUILD = 'd5i';
+const BUILD = 'd5j';
 const CORE_CACHE  = 'sz7d-core-'  + BUILD;
 const DATA_CACHE  = 'sz7d-data-'  + BUILD;
 const IMG_CACHE   = 'sz7d-img-'   + BUILD;
@@ -24,7 +24,7 @@ const CORE_ASSETS = [
 
 /* 后台补缓存清单：拿题/搜索要用，但不阻塞安装 */
 const X_COUNT = 16;   // 解析片数量，随构建同步（当前 x0..x15）
-const WARM_ASSETS = ['./data/d1.js','./data/t2.js','./data/t1.js','./data/t3.js'];
+const WARM_ASSETS = ['./data/d1.js','./data/d2.js','./data/d3.js','./data/t2.js','./data/t1.js','./data/t3.js'];
 
 self.addEventListener('install', e => {
   e.waitUntil((async () => {
@@ -42,7 +42,7 @@ self.addEventListener('activate', e => {
     // 清掉所有非当前版本的缓存
     const keys = await caches.keys();
     await Promise.all(keys
-      .filter(k => k.startsWith('sz7h-') && ![CORE_CACHE, DATA_CACHE, IMG_CACHE].includes(k))
+      .filter(k => k.startsWith('sz7d-') && ![CORE_CACHE, DATA_CACHE, IMG_CACHE].includes(k))
       .map(k => caches.delete(k)));
     await self.clients.claim();
     /* 不再在激活后立刻拉 d/t：那会和首屏/首题抢带宽。
@@ -59,24 +59,31 @@ function allExplPaths() {
   for (let i = 0; i < X_COUNT; i++) out.push('./data/x' + i + '.js');
   return out;
 }
-let _warming = null;
-function warm(alsoExpl) {
+let _warming = null, _explWarming = null;
+async function pushList(list) {
+  const c = await caches.open(DATA_CACHE);
+  for (const u of list) {
+    try {
+      const key = new URL(u, self.location.href).toString();  // 不带查询串
+      if (await c.match(key)) continue;
+      await c.add(new Request(u, { cache: 'reload' }));
+    } catch (e) { /* 单个失败跳过 */ }
+  }
+}
+/* 首批只补 d/t：关系到"拿题快"，首屏之后立刻做。 */
+function warm() {
   if (_warming) return _warming;
-  _warming = (async () => {
-    const c = await caches.open(DATA_CACHE);
-    const push = async list => {
-      for (const u of list) {
-        try {
-          const key = new URL(u, self.location.href).toString();  // 不带查询串
-          if (await c.match(key)) continue;
-          await c.add(new Request(u, { cache: 'reload' }));
-        } catch (e) { /* 单个失败跳过 */ }
-      }
-    };
-    await push(WARM_ASSETS);
-    if (alsoExpl !== false) await push(allExplPaths());
-  })().catch(() => {});
+  _warming = pushList(WARM_ASSETS).catch(() => {});
   return _warming;
+}
+/* 解析层延后补：用户真正开始看题 30 秒后再做，避免和首屏/首题抢带宽。 */
+function warmExpl() {
+  if (_explWarming) return _explWarming;
+  _explWarming = (async () => {
+    if (_warming) await _warming;
+    await pushList(allExplPaths());
+  })().catch(() => {});
+  return _explWarming;
 }
 
 /* 去掉查询串，用于缓存匹配。
@@ -170,5 +177,6 @@ self.addEventListener('fetch', e => {
 self.addEventListener('message', e => {
   const d = e.data || {};
   if (d.type === 'warm') warm();
+  if (d.type === 'warmExpl') warmExpl();
   if (d.type === 'skipWaiting') self.skipWaiting();
 });

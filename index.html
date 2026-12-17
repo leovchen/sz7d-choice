@@ -88,17 +88,18 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .ic.lg{width:19px;height:19px;flex:0 0 19px}
 .ic.sm{width:12px;height:12px;flex:0 0 12px}
 h1,h2,h3,h4{margin:0;font-weight:700;line-height:1.3;letter-spacing:-.01em}
-.wrap{max-width:1080px;margin:0 auto;padding:0 28px 96px}
+.wrap{max-width:1440px;margin:0 auto;padding:0 28px 96px}
 
 /* ===== 顶栏 ===== */
 .topbar{position:sticky;top:0;z-index:60;background:rgba(244,241,232,.93);
   backdrop-filter:saturate(180%) blur(16px);border-bottom:1px solid var(--line)}
-.tbin{max-width:1080px;margin:0 auto;padding:10px 28px;display:flex;align-items:center;gap:12px}
+.tbin{max-width:1440px;margin:0 auto;padding:10px 28px;display:flex;align-items:center;gap:12px}
 .logo{width:32px;height:32px;border-radius:9px;flex:0 0 32px;display:grid;place-items:center;
   background:linear-gradient(145deg,#3a6b51,#264a36);box-shadow:0 1px 3px rgba(38,74,54,.35)}
 .logo svg{width:18px;height:18px}
 .brand{display:flex;flex-direction:column;line-height:1.25;min-width:0}
-.brand b{font-size:14.5px;white-space:nowrap;display:flex;align-items:center;gap:6px}
+.brand b{font-size:14.5px;font-weight:700;white-space:nowrap;display:flex;align-items:center;gap:6px;line-height:1.22}
+.brand .l2{font-size:13px;font-weight:600;color:var(--ink2);letter-spacing:.02em}
 .brand .city{font-style:normal;font-size:12px;font-weight:700;letter-spacing:.04em;
   color:#fff;background:var(--red);padding:1.5px 6px;border-radius:4px;line-height:1.5;
   vertical-align:1px;flex:0 0 auto}
@@ -592,8 +593,10 @@ footer b{color:var(--ink2)}
   .nv .ic{display:none}
   .navs{min-width:0;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
   .navs::-webkit-scrollbar{display:none}
-  .brand{min-width:0;overflow:hidden}
-  .brand b{overflow:hidden;text-overflow:ellipsis}
+  .brand{min-width:0;overflow:hidden;line-height:1.15}
+  .brand b{overflow:visible;text-overflow:clip}
+  .brand .l1{font-size:13px}
+  .brand .l2{font-size:11.5px;margin-top:-1px}
   .hud{display:none}
   .btn{padding:10px 16px;font-size:13px}
   .stats{grid-template-columns:repeat(2,1fr)}
@@ -657,7 +660,7 @@ footer b{color:var(--ink2)}
 <div class="topbar">
   <div class="tbin">
     <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2 2 0 016 3.5h5v17H6a2 2 0 00-2 2v-17z"/><path d="M20 5.5a2 2 0 00-2-2h-5v17h5a2 2 0 012 2v-17z"/></svg></div>
-    <div class="brand"><b>七上道法 · 选择题题库<em class="city">深圳</em></b><span>深圳真题 · 统编版 2024 · 全册 4 单元 13 课</span></div>
+    <div class="brand"><b class="l1">七上道法<em class="city">深圳</em></b><b class="l2">选择题题库</b><span>深圳真题 · 统编版 2024 · 全册 4 单元 13 课</span></div>
     <div class="navs">
       <button class="nv on" id="nv-home" onclick="go('home')"><svg class="ic" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/></svg>首页</button>
       <button class="nv" id="nv-points" onclick="startPointList()"><svg class="ic" viewBox="0 0 24 24"><path d="M4 5h11M4 10h11M4 15h7"/><path d="M18 4v9l-3-2-3 2V4"/></svg>按课时</button>
